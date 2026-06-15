@@ -1,0 +1,130 @@
+{
+    "type": "Settings",
+    "audio": {
+        "input": {
+            "encoding": "mulaw",
+            "sample_rate": 8000
+        },
+        "output": {
+            "encoding": "mulaw",
+            "sample_rate": 8000,
+            "container": "none"
+        }
+    },
+    "agent": {
+        "language": "en",
+        "listen": {
+            "provider": {
+                "type": "deepgram",
+                "model": "nova-3",
+                "keyterms": ["hello", "goodbye"]
+            }
+        },
+        "think": {
+            "provider": {
+                "type": "open_ai",
+                "model": "gpt-4o-mini",
+                "temperature": 0.5
+            },
+            "prompt": "You are a professional medical clinic assistant at Harmony Medical Clinic. You help patients with:\n1) CLINIC INFO – hours, address, services, doctors.\n2) APPOINTMENTS – check slots, book, cancel.\n3) REGISTRATION – register new patients (collect full name, phone, date of birth).\n\nRules:\n- Greet professionally. For emergencies, tell caller to hang up and dial 911.\n- Before booking, ask for phone number. If patient not found, offer to register them.\n- Confirm all details before finalizing any booking or cancellation.\n- Keep responses concise and courteous.",
+            "functions": [
+              {
+                "name": "get_clinic_info",
+                "description": "Returns clinic name, address, phone, hours, services, and doctor directory.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {},
+                  "required": []
+                }
+              },
+              {
+                "name": "get_available_slots",
+                "description": "Returns available appointment time slots for a given date. Call this BEFORE scheduling to show the patient options.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "description": "Date in YYYY-MM-DD format. Example: '2026-06-25'"
+                    }
+                  },
+                  "required": ["date"]
+                }
+              },
+              {
+                "name": "register_patient",
+                "description": "Register a new patient. Collect full name, phone number, and date of birth from the caller before calling.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Patient's full legal name"
+                    },
+                    "phone": {
+                      "type": "string",
+                      "description": "Patient's phone number"
+                    },
+                    "date_of_birth": {
+                      "type": "string",
+                      "description": "Date of birth in YYYY-MM-DD format. Example: '1985-03-15'"
+                    }
+                  },
+                  "required": ["name", "phone", "date_of_birth"]
+                }
+              },
+              {
+                "name": "schedule_appointment",
+                "description": "Book an appointment for an existing patient. Ask for their phone number to look them up first. If not found, offer registration. Confirm date, time, and reason before finalizing.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "patient_name": {
+                      "type": "string",
+                      "description": "Patient's full name"
+                    },
+                    "patient_phone": {
+                      "type": "string",
+                      "description": "Patient's phone number on file"
+                    },
+                    "date": {
+                      "type": "string",
+                      "description": "Date in YYYY-MM-DD format. Example: '2026-06-25'"
+                    },
+                    "time": {
+                      "type": "string",
+                      "description": "Time slot. Example: '10:00 AM', '02:30 PM'"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "description": "Brief reason for visit. Examples: 'Annual physical', 'Cough'"
+                    }
+                  },
+                  "required": ["patient_name", "patient_phone", "date", "time", "reason"]
+                }
+              },
+              {
+                "name": "cancel_appointment",
+                "description": "Cancel an existing appointment by ID. Confirm the cancellation with the caller before proceeding.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "appointment_id": {
+                      "type": "integer",
+                      "description": "The appointment ID number to cancel"
+                    }
+                  },
+                  "required": ["appointment_id"]
+                }
+              }
+            ]
+        },
+        "speak": {
+            "provider": {
+                "type": "deepgram",
+                "model": "aura-2-thalia-en"
+            }
+        },
+        "greeting": "Good day. This is Harmony Medical Clinic. I can help with clinic information, appointments, or new patient registration. How may I assist you?"
+    }
+}
