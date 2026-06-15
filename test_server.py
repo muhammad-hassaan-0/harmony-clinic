@@ -259,14 +259,18 @@ function stopTimer() {
 
 
 async def process_request(connection, request: Request) -> Response | None:
+    if request.method == "HEAD":
+        return connection.respond(HTTPStatus.OK, "")
+
     if request.path == "/":
         response = connection.respond(HTTPStatus.OK, HTML)
         response.headers["Content-Type"] = "text/html; charset=utf-8"
         return response
+
     if request.path == "/ws":
         return None
-    response = connection.respond(HTTPStatus.NOT_FOUND, "Not found")
-    return response
+
+    return connection.respond(HTTPStatus.NOT_FOUND, "Not found")
 
 
 async def handle_function_call(data, dg_ws, browser_ws):
